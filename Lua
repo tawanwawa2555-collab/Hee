@@ -1,0 +1,56 @@
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- สร้าง UI สำหรับเลือกวาร์ป
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "TeleportUI"
+ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 200, 0, 250)
+Frame.Position = UDim2.new(0.05, 0, 0.3, 0)
+Frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Frame.Active = true
+Frame.Draggable = true
+Frame.Parent = ScreenGui
+
+local UIList = Instance.new("UIListLayout")
+UIList.Parent = Frame
+UIList.Padding = UDim.new(0, 5)
+
+-- ฟังก์ชันวาร์ป
+local function tpTo(targetPlayer)
+	if LocalPlayer.Character and targetPlayer.Character then
+		local myRoot = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+		local targetRoot = targetPlayer.Character:FindFirstChild("HumanoidRootPart")
+		if myRoot and targetRoot then
+			myRoot.CFrame = targetRoot.CFrame * CFrame.new(0, 0, -3)
+		end
+	end
+end
+
+-- อัปเดตรายชื่อผู้เล่น
+local function updateList()
+	for _, child in ipairs(Frame:GetChildren()) do
+		if child:IsA("TextButton") then child:Destroy() end
+	end
+	
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p ~= LocalPlayer then
+			local btn = Instance.new("TextButton")
+			btn.Size = UDim2.new(1, 0, 0, 30)
+			btn.Text = "TP -> " .. p.Name
+			btn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+			btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+			btn.Parent = Frame
+			
+			btn.MouseButton1Click:Connect(function()
+				tpTo(p)
+			end)
+		end
+	end
+end
+
+Players.PlayerAdded:Connect(updateList)
+Players.PlayerRemoving:Connect(updateList)
+updateList()
